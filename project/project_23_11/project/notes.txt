@@ -1,0 +1,69 @@
+Questions :
+	- What is the principal factor on adopting one cat rather than an other ?
+		-> resolve idea : train a model topredict wether a cat is likely to be adopted or not, and look the weights on each parameter
+	- Are black cats still victims of their "bad luck" reputation in France ?
+		-> resolve idea : look at the proportion of black cats available for adoption, and the proportion of black cats adopted. Also, look at the proportion of black cats amoong all cats.
+
+Dataset :
+	- 2 sources
+		+ secondechance.org for cats not yet adopted
+		+ cosaanimalia.org for adopted cats (~ 1150 entries)
+	- scrapping on those websites (~ 13000 entries)
+	- collected data:
+		> "nom" (will not be used) [string]
+		> "type" ("breed" of the cat) [string]
+		> "sexe" (male/female) [string]
+		> "couleur" (color of the cat) [string]
+		> "pelage" (size of the hairs) [string]
+		> "age" (in years, ideally the age when adopted, or the current age if the cat is still available for adoption) [float]
+			+ Calculated in two different ways
+				- secondechance.org : directly from the scrapped informations, as the cats are still available for adoption. The age is directly given in the cat's infos.
+				- cosaanimalia.org : cats already adopted, date of birth given, but not the date of adoption. The images presenting each cat are stored in folders organized by month and year, probably corresponding to the date the cat was put to adoption. We will therefor calculate their age based on this date (meaning the age when they were put to adoption) as it is the closest we can get to the age the cat had when adopted without too much error. (For example, if a cat was adopted 3 years ago, at age 6 months, we want the collected age to be the closest to the adoption, so here 6 months rather than 3.5 years, and we achiev this by calculating the age at the time of the adoption announcement).
+		> "taille" (size of the cat, probably relative to the age, for example a kitten can be considered big, and an adult small), scrapped only on secondechance.org (not provided on cosaanimalia.org), will not be used [string]
+		> "particularite" (looking for sickness or other disability, but mainly FIV positive, through a regular expression) (values 0 or 1) [int]
+		> "adopte" (is the cat adopted ? 1 if yes, else 0) [int]
+
+Processing :
+	- For both sets : check the correct shape of the sets. Some lines had the names split, ending in lines having more columns than expected. After looking at the targeted lines, we joined the split columns back (names) to fix the issue. The corrected datasets were saved with ";" as the delimiter to avoid having the same proble min the future.
+	- secondechance.org
+		> Replacing /removing missing values
+			+ "types" :
+				- some dogs were scanned, as the person providing the infos on the website filled cat instead of dog on the specie? We remove those lines, as they are not our concern (4 lines removed)
+				- 235 lines are missing the type. It represents around 1.8% of the  set. We know that we might loose some infos, but the amount is neglictable.
+			+ "sexe" :
+				- same processing. Only 29 entries were missing a value. We decided to delete them.
+			+ "couleur" :
+				- 3148 lines were missing a color value? It is too much to delete all the lines, too little to erase the entire column.
+				- We calculated the distribution of each unique color, and the probability of each color to appear in the set. Then, we went through every line missing a color, and we picked randomly a color based on the probability of each color (with np.random.choice, wich allows to make a random weighted selection). We checked if the distribution and probability for each color remained unchanged, or a neglictable change, and it was so.
+			+ "pelage" :
+				- 4525 values missing, too much to delete.
+				- same processing as "couleur", and the distribution/probabilities for each fur size remained correctly unchanged.
+			+ "age" :
+				- 160 entries missing a value. We decided to delete them, as it represents a very small fraction of the dataset.
+				- some entries had an age set to 0. We considered that an age could not be 0 (it could mean the cat is younger than 1 month, it could also come from an error at input), so we deleted those 7 lines as well. 
+			+ "taille" :
+				- we recall that this variable will not be used to answer the question
+				- 4365 missing values, too many to delete the rows,, too little to delete the column.
+				Same processing of filling as "couleur" or "pelage". The distribution and probabilities for each unique value remained stable.
+			+ "particularite" :
+				- 1044 lines with empty value.
+				- we filled the same way as the others. It remained stable.
+				
+		> Of the orginal 13054 entires, we kept 12619, many of them having one or more variables artificially filled. 96.7% of the dataset has been kept. We consider this to be a reasonable choice.
+	- cosaanimalia.org
+		> Replacing / removing missing values
+			+ "type" :
+				- all entries had a type collected. We looked at the unique values, to ensure that there was no problem.
+				- we found that some values were corresponding to the same type, but feminine, or plural. We decided to join them as one type only. This way, 18 types were reduced to 5, the others remained unchanged.
+			+ "sexe" :
+				- all entries had a sex colelcted, the values were only male and female, nothing to do here.
+			+ "couleur" :
+				- still in process
+
+Processing objectives :
+	- finish the preprocess for the cosa animalia dataset
+	- make larger groups for "type" and "couleur", there are currently dozens of each, we want to reduce the number of unique values in these. For example in "couleur", "abricot" can be grouped with "roux".
+	- find the entries corresponding to two or more cats. Two options:
+		> split them into multiple entries, 1 for each cat
+		> add a flag/variable indicating if there are multiple cats in the entry, thus creating a new parameter to consider when resolving our question. 
+		-> no decision yet
