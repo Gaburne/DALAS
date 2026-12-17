@@ -1,0 +1,16 @@
+Cat Adoptions
+
+Analysis:
+As shown in the dashboard, the adopted cats show characteristics proportional to the cats awaiting adoption, with some exceptions - notably age.
+
+
+Limitations: 
+There are many limitations in our model's ability to predict which cats are more likely to be adopted, mainly due to the small size of our adopted cats dataset as well as whether the dataset is representative of the whole of France. Other factors that may influence the accuracy of the model ... 
+
+
+Future work:
+With more time and resources, there are many improvements that can be made to our analysis and prediction model. One issue has been the smaller amount of data on cats that have been adopted. 
+
+A potential way of collecting this data would be to regularly scrape the website and see when cats no longer appear on the website (we can assume they have therefore been adopted). This requires regularly scraping over an extended period and keeping track of new cats, continuing cats and missing cats. 
+
+
